@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# run-local
+# Script to install dependencies, bring up backend services (optional), and run the frontend in dev mode.
+# Usage:
+#   chmod +x run-local
+#   ./run-local
+
+set -euo pipefail
+IFS=$'\n\t'
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$REPO_ROOT"
+
+echo "[run-local] Repository root: $REPO_ROOT"
+
+# Detect package manager
+PKG_MANAGER="npm"
+if [ -f pnpm-workspace.yaml ] && command -v pnpm >/dev/null 2>&1; then
+  PKG_MANAGER="pnpm"
+elif [ -f yarn.lock ] && command -v yarn >/dev/null 2>&1; then
+  PKG_MANAGER="yarn"
+elif command -v npm >/dev/null 2>&1; then
+  PKG_MANAGER="npm"
+fi
+
+echo "[run-local] Using package manager: $PKG_MANAGER"
+
+install_root_deps() {
+  echo "[run-local] Installing root dependencies..."
+  if [ "$PKG_MANAGER" = "pnpm" ]; then
+    pnpm install
+  elif [ "$PKG_MANAGER" = "yarn" ]; then
+    yarn install
+  else
+    npm install
+  fi
+}
+
+install_backend_deps() {
+  if [ -d backend ] && [ -f backend/package.json ]; then
+    echo "[run-local] Backend detected. Installing backend dependencies..."
+    pushd backend >/dev/null
+    if command -v pnpm >/dev/null 2>&1 && [ -f ../pnpm-workspace.yaml ]; then
+      pnpm install
+    elif command -v yarn >/dev/null 2>&1 && [ -f yarn.lock ]; then
+      yarn install
+    else
+      npm install
+    fi
+    popd >/dev/null
+  else
+    echo "[run-local] No backend/package.json found — skipping backend install."
+  fi
+}
+
+start_backend_services() {
+  if [ -d backend ]; then
+    if [ -f backend/docker-compose.yml ] || [ -f backend/docker-compose.yaml ]; then
+      if command -v docker-compose >/dev/null 2>&1 || command -v docker >/dev/null 2>&1; then
+        echo "[run-local] Bringing up Docker services for backend (detached)..."
+        if command -v docker-compose >/dev/null 2>&1; then
+          (cd backend && docker-compose up -d)
+        else
+          # Use docker compose v2 plugin
+          (cd backend && docker compose up -d)
+        fi
+      else
+        echo "[run-local] Docker not found. Skipping docker-compose up."
+      fi
+    fi
+
+    # Try to run migrations if present
+    if [ -f backend/package.json ]; then
+      echo "[run-local] Attempting to run backend migrations (if script exists)..."
+      pushd backend >/dev/null
+      if $PKG_MANAGER run migration:run >/dev/null 2>&1; then
+        echo "[run-local] Ran 'migration:run' via $PKG_MANAGER."
+      else
+        # try common fallback script names
+        if $PKG_MANAGER run migrate >/dev/null 2>&1; then
+          echo "[run-local] Ran 'migrate' script."
+        else
+          echo "[run-local] No known migration script succeeded (migration:run / migrate) — continue."
+        fi
+      fi
+      popd >/dev/null
+    fi
+
+    # Start backend dev server if script exists
+    echo "[run-local] Attempting to start backend dev server (if script exists)..."
+    pushd backend >/dev/null
+    if $PKG_MANAGER run start:dev >/dev/null 2>&1; then
+      echo "[run-local] Started backend with 'start:dev' (in a blocking way)."
+      popd >/dev/null
+      return 0
+    elif $PKG_MANAGER run dev >/dev/null 2>&1; then
+      echo "[run-local] Started backend with 'dev' (blocking)."
+      popd >/dev/null
+      return 0
+    else
+      echo "[run-local] No backend start script matched (start:dev/dev). Backend is configured but not started by this script."
+      popd >/dev/null
+    fi
+  fi
+  return 1
+}
+
+start_frontend() {
+  echo "[run-local] Starting frontend dev server..."
+  if [ "$PKG_MANAGER" = "pnpm" ]; then
+    pnpm run dev
+  elif [ "$PKG_MANAGER" = "yarn" ]; then
+    yarn dev
+  else
+    npm run dev
+  fi
+}
+
+# Main flow
+install_root_deps
+install_backend_deps
+
+# Start backend services in background where possible
+echo "[run-local] Starting backend (if any) in background where possible..."
+start_backend_services &
+BACKEND_PID=$!
+sleep 1
+
+# Start frontend in foreground (this is usually what the developer wants)
+start_frontend
+
+# When frontend exits, clean up backgrounded backend start attempt
+if ps -p $BACKEND_PID >/dev/null 2>&1; then
+  echo "[run-local] Frontend exited — backend start attempt process is still running (PID=$BACKEND_PID)."
+fi
+
+echo "[run-local] Done."
