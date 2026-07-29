@@ -1,0 +1,46 @@
+```
+# Build artifacts
+build/
+.gradle/
+target/
+
+# Dependencies
+node_modules/
+.libs.versions.lock
+
+# IDE files
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.local
+*.env.*
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Kotlin/Android specific
+*.class
+*.jar
+*.war
+*.ear
+*.apk
+*.aar
+
+# Gradle
+.gradle/
+!gradle-wrapper.properties
+
+# Android
+local.properties
+.externalNativeBuild
+.cxx
+```

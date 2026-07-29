@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme -->
+    <style name="Theme.Campus" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Primary brand color -->
+        <item name="android:colorPrimary">@color/primary_light_mode</item>
+        <item name="android:colorPrimaryDark">@color/primary_dark_light_mode</item>
+        <item name="android:colorAccent">@color/secondary</item>
+        
+        <!-- Status bar -->
+        <item name="android:statusBarColor">@color/light_background</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+        
+        <!-- Navigation bar -->
+        <item name="android:navigationBarColor">@color/light_surface</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
+        
+        <!-- Background -->
+        <item name="android:colorBackground">@color/light_background</item>
+        <item name="android:windowBackground">@color/light_background</item>
+        
+        <!-- Text colors -->
+        <item name="android:textColorPrimary">@color/light_text_primary</item>
+        <item name="android:textColorSecondary">@color/light_text_secondary</item>
+        
+        <!-- Window features -->
+        <item name="android:windowContentTransitions">true</item>
+        <item name="android:windowAllowEnterTransitionOverlap">true</item>
+        <item name="android:windowAllowReturnTransitionOverlap">true</item>
+    </style>
+    
+    <!-- Splash Screen Theme for Light Mode -->
+    <style name="Theme.Campus.Splash.Light" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background_light</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/logo_litemode</item>
+        <item name="postSplashScreenTheme">@style/Theme.Campus</item>
+    </style>
+    
+    <!-- Splash Screen Theme for Dark Mode -->
+    <style name="Theme.Campus.Splash.Dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background_dark</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/logo_darkmode</item>
+        <item name="postSplashScreenTheme">@style/Theme.Campus</item>
+    </style>
+    
+    <!-- Bottom Navigation Style -->
+    <style name="Widget.Campus.BottomNavigation" parent="Widget.Material3.BottomNavigation">
+        <item name="android:background">@color/nav_bar_background</item>
+        <item name="itemIconTint">@color/nav_bar_item_inactive</item>
+        <item name="itemTextColor">@color/nav_bar_item_inactive</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.Campus.Navigation.ActiveIndicator</item>
+    </style>
+    
+    <!-- Navigation Active Indicator -->
+    <style name="Widget.Campus.Navigation.ActiveIndicator" parent="Widget.Material3.BottomNavigation.ActiveIndicator">
+        <item name="android:color">@color/primary_light_variant</item>
+    </style>
+    
+    <!-- Card Style -->
+    <style name="Widget.Campus.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/light_card</item>
+        <item name="cardCornerRadius">12dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/light_border</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+    
+    <!-- Button Styles - No ripple effect as requested -->
+    <style name="Widget.Campus.Button.Primary" parent="Widget.Material3.Button">
+        <item name="android:backgroundTint">@color/primary_light_mode</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="rippleColor">@android:color/transparent</item>
+    </style>
+    
+    <style name="Widget.Campus.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/primary_light_mode</item>
+        <item name="android:textColor">@color/primary_light_mode</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="rippleColor">@android:color/transparent</item>
+    </style>
+    
+    <!-- Chip Styles -->
+    <style name="Widget.Campus.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/background_secondary</item>
+        <item name="checkedChipBackgroundColor">@color/primary_light_mode</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="checkedIconTint">@color/white</item>
+    </style>
+    
+    <!-- Dialog Theme -->
+    <style name="Theme.Campus.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/primary_light_mode</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/Campus.Dialog.Title</item>
+    </style>
+    
+    <style name="Campus.Dialog.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textColor">@color/light_text_primary</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    
+    <!-- TextInputLayout Style -->
+    <style name="Widget.Campus.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/primary_light_mode</item>
+        <item name="boxStrokeErrorColor">@color/error</item>
+        <item name="hintTextColor">@color/primary_light_mode</item>
+        <item name="errorTextColor">@color/error</item>
+    </style>
+</resources>
